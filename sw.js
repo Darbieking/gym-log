@@ -1,20 +1,32 @@
 // Keeps a copy of the app on your phone so it opens without signal.
-// It opens the saved copy straight away and fetches any new version in the background,
-// so a change you upload shows the second time you open the app.
+// With signal, it always gets the newest version. If the network takes longer
+// than 3 seconds, or there is none, it opens the saved copy.
 const CACHE = 'gym-log';
-const FILES = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const PAGE = './';
+const FILES = [PAGE, 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
+async function openPage(e) {
+  const c = await caches.open(CACHE);
+  const saved = await c.match(PAGE);
+  const newest = fetch(e.request.url, { cache: 'no-cache' }).then(async r => {
+    if (r.ok) await c.put(PAGE, r.clone());
+    return r.ok || !saved ? r : saved;
+  });
+  if (!saved) return newest;
+  e.waitUntil(newest.catch(() => {}));
+  const wait = new Promise(done => setTimeout(() => done(saved.clone()), 3000));
+  return Promise.race([newest.catch(() => saved.clone()), wait]);
+}
+
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(caches.open(CACHE).then(async c => {
-    const saved = await c.match(e.request, { ignoreSearch: e.request.mode === 'navigate' });
-    const fresh = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; });
-    if (saved) { e.waitUntil(fresh.catch(() => {})); return saved; }
-    return fresh;
-  }));
+  if (e.request.mode === 'navigate') return e.respondWith(openPage(e));
+  e.respondWith(caches.match(e.request).then(saved => saved || fetch(e.request)));
 });

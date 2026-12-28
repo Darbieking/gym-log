@@ -105,6 +105,7 @@ const TREAD = {min:15, inc:8, mph:3.5, goal:30, add:3};
 const DAY = {upper:'Upper body', lower:'Lower body', tread:'Treadmill only'};
 
 /* ---------- saving ---------- */
+const VERSION = '3'; // raise this with each change, so Setup shows which version a phone has
 const KEY = 'gymlog1', $ = id => document.getElementById(id);
 const fresh = () => ({v:1, exercises:structuredClone(START), setupAt:0, sessions:[], gone:[], draft:null, backupAt:0});
 let S = fresh(), canSave = true, view = 'today', sel = null, openEx = null, msg = '';
@@ -220,7 +221,7 @@ function drawSetup() {
     <div class="chips"><button data-mv="-1" data-ex="${esc(e.id)}">Move up</button><button data-mv="1" data-ex="${esc(e.id)}">Move down</button><button data-rm="${esc(e.id)}">Remove</button></div></details>`).join('')}<button class="full" data-add="${d}">Add ${DAY[d].toLowerCase()} exercise</button></section>`).join('') +
   `<section><h2 class="big">Backup</h2><p class="soft" style="margin-top:6px">${inClaude ? 'This copy also saves to your Claude account. To move your history to your own site, copy it here and paste it there.' : 'Your history is only on this phone. Back it up once a week, and choose Google Drive when your phone asks where to send it.'}</p>
   ${inClaude ? '' : '<button class="full main" data-act="backup">Back up</button>'}<button class="full" data-act="copy">Copy backup as text</button><p id="copied" class="soft" role="status">${esc(msg)}</p>
-  <h2 style="font-size:24px;margin-top:24px">Load a backup</h2><p class="soft" style="margin-top:6px">Use this only to move your log to a new phone or site. It replaces all your exercises and history, so it is not for adding workouts.</p><label style="margin-top:10px">Backup file<input type="file" id="file" accept=".json,.txt,application/json,text/plain"></label><label style="margin-top:10px">Or paste the text<textarea id="paste" rows="3"></textarea></label><button class="full" data-act="load">Load pasted text</button></section>`;
+  <h2 style="font-size:24px;margin-top:24px">Load a backup</h2><p class="soft" style="margin-top:6px">Use this only to move your log to a new phone or site. It replaces all your exercises and history, so it is not for adding workouts.</p><label style="margin-top:10px">Backup file<input type="file" id="file" accept=".json,.txt,application/json,text/plain"></label><label style="margin-top:10px">Or paste the text<textarea id="paste" rows="3"></textarea></label><button class="full" data-act="load">Load pasted text</button><p class="soft" style="margin-top:24px">App version ${VERSION}</p></section>`;
 }
 function draw() { ({today:drawToday, history:drawHistory, setup:drawSetup})[view](); $('timer').hidden = view !== 'today'; for (const v of ['today', 'history', 'setup']) $('nav-' + v).setAttribute('aria-current', v === view ? 'page' : 'false'); }
 

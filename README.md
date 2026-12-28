@@ -12,5 +12,6 @@ Each person's log stays in their own browser. Nothing is sent anywhere.
 
 ## Change the app
 
-Edit `index.html` and commit. The site updates by itself. Open the app twice to see the change.
+Edit `index.html` and commit. The site updates by itself. Close the app and open it again to see the change.
+Raise `VERSION` in `index.html` each time. It shows at the bottom of Setup, so you can check which version a phone has.
 Don't change the `KEY` value (`gymlog1`), because that is where people's saved logs are.
